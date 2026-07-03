@@ -25,6 +25,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('devis/{devis}', [DevisController::class, 'show']);
     Route::get('devis/{devis}/download', [DevisController::class, 'download']);
     Route::patch('devis/{devis}/statut', [DevisController::class, 'updateStatut']);
+    Route::get('images', [UploadController::class, 'index']);
+    Route::post('upload', [UploadController::class, 'store']);
+    Route::delete('images/{filename}', [UploadController::class, 'destroy']);
+    Route::delete('images', [UploadController::class, 'destroy']);
+    Route::post('directories', [UploadController::class, 'createDirectory']);
+    Route::delete('directories', [UploadController::class, 'deleteDirectory']);
 });
 
-Route::post('upload', [UploadController::class, 'store']);
+
