@@ -47,6 +47,13 @@ return [
             'report' => false,
         ],
 
+        'cdn' => [
+            'driver' => 'local',
+            'root'   => env('CDN_PATH', storage_path('app/cdn')),
+            'url'    => env('CDN_URL', 'http://cdn.lavageauto.fr:8081'),
+            'visibility' => 'public',
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

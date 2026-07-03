@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\PrestationController;
 use App\Http\Controllers\ProduitController;
+use App\Http\Controllers\UploadController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DevisController;
@@ -26,3 +27,4 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('devis/{devis}/statut', [DevisController::class, 'updateStatut']);
 });
 
+Route::post('upload', [UploadController::class, 'store']);
