@@ -15,10 +15,16 @@ class UploadController extends Controller
         ]);
 
         $file     = $request->file('file');
-        // On génère un nom unique pour éviter les collisions et les noms malveillants
-        $filename = Str::uuid() . '.' . $file->getClientOriginalExtension();
+        $filename = $file->getClientOriginalName(); // ← nom original conservé
 
-        // Storage gère le path proprement, pas de path absolu hardcodé
+        // Vérifie si le fichier existe déjà
+        if (Storage::disk('cdn')->exists($filename)) {
+            return response()->json([
+                'message' => 'Un fichier avec ce nom existe déjà.',
+                'filename' => $filename,
+            ], 409); // 409 Conflict
+        }
+
         Storage::disk('cdn')->put($filename, file_get_contents($file));
 
         return response()->json([
