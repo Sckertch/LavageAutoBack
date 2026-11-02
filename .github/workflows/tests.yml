@@ -1,0 +1,35 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Installer PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, dom, xml, gd, intl, pdo_sqlite, sqlite3
+          coverage: none
+
+      - name: Installer les dependances
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Preparer l environnement
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Verifier le style du code (Pint)
+        run: vendor/bin/pint --test
+        continue-on-error: true
+
+      - name: Lancer les tests
+        run: php artisan test
