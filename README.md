@@ -110,15 +110,6 @@ Voir [`docs/DEPLOIEMENT.md`](docs/DEPLOIEMENT.md).
 
 Les routes protégées demandent le header `Authorization: Bearer <token>`.
 
-## Structure
-
-app/ # Controllers, models, logique métier
-config/ # Configuration Laravel
-database/ # Migrations, factories, seeders
-docs/ # Déploiement et plan de tests
-routes/ # api.php, web.php, console.php
-tests/ # Tests automatisés
-
 ## Auteur
 
 [Sckertch](https://github.com/Sckertch)
