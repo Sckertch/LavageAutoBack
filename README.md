@@ -1,58 +1,124 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# LavageAuto – API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API REST Laravel pour l'application LavageAuto : gestion des prestations, des produits, des devis (avec génération PDF), des images et authentification admin.
 
-## About Laravel
+Front associé : [LavageAuto](https://github.com/Sckertch/LavageAuto)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fonctionnalités
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Authentification admin par token (Laravel Sanctum)
+- CRUD des prestations et des produits
+- Création de devis publique, limitée par un rate limiting (`throttle:devis`)
+- Génération et téléchargement des devis en PDF (DomPDF)
+- Changement de statut d'un devis
+- Gestion des images : upload, liste, suppression, création et suppression de dossiers
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Stack technique
 
-## Learning Laravel
+- PHP `^8.3`
+- Laravel `^13.8`
+- Laravel Sanctum
+- barryvdh/laravel-dompdf
+- PHPUnit 12
+- Laravel Pint (formatage)
+- SQLite par défaut (configurable en MySQL)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Installation
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone [https://github.com/Sckertch/LavageAutoBack.git](https://github.com/Sckertch/LavageAutoBack.git)
+cd LavageAutoBack
+composer setup
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+`composer setup` installe les dépendances, crée le `.env`, génère la clé d'application, lance les migrations et build les assets.
 
-## Contributing
+Installation manuelle :
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate
+```
 
-## Code of Conduct
+## Configuration
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Variables principales du `.env` :
 
-## Security Vulnerabilities
+| Variable | Description |
+|---|---|
+| `APP_URL` | URL de l'API |
+| `DB_CONNECTION` | `sqlite` par défaut (ou `mysql`, avec `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`) |
+| `FILESYSTEM_DISK` | Disque de stockage des images |
+| `SESSION_DRIVER` / `QUEUE_CONNECTION` / `CACHE_STORE` | `database` par défaut |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Pour autoriser le front, vérifie aussi la config CORS / Sanctum avec l'URL du front. <!-- À vérifier selon ta config -->
 
-## License
+## Lancer le projet
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan serve
+```
+
+Mode dev complet (serveur, queue, logs, Vite) :
+
+```bash
+composer dev
+```
+
+## Tests
+
+```bash
+composer test
+```
+
+Le plan de tests est dans [`docs/PLAN_DE_TESTS.md`](docs/PLAN_DE_TESTS.md).
+
+## Déploiement
+
+Voir [`docs/DEPLOIEMENT.md`](docs/DEPLOIEMENT.md).
+
+## Endpoints de l'API
+
+### Publics
+
+| Méthode | Route | Description |
+|---|---|---|
+| GET | `/api/prestations` | Liste des prestations |
+| GET | `/api/produits` | Liste des produits |
+| POST | `/api/login` | Connexion admin |
+| POST | `/api/devis` | Création d'un devis (rate limited) |
+| GET | `/api/devis/{devis}/pdf` | Téléchargement public du PDF |
+
+### Protégés (`auth:sanctum`)
+
+| Méthode | Route | Description |
+|---|---|---|
+| POST | `/api/logout` | Déconnexion |
+| POST / PUT / DELETE | `/api/prestations`, `/api/prestations/{id}` | Gestion des prestations |
+| POST / PUT / DELETE | `/api/produits`, `/api/produits/{id}` | Gestion des produits |
+| GET | `/api/devis` | Liste des devis |
+| GET | `/api/devis/{devis}` | Détail d'un devis |
+| GET | `/api/devis/{devis}/download` | Téléchargement du PDF (admin) |
+| PATCH | `/api/devis/{devis}/statut` | Mise à jour du statut |
+| GET | `/api/images` | Liste des images |
+| POST | `/api/upload` | Upload d'une image |
+| DELETE | `/api/images/{filename}` ou `/api/images` | Suppression d'image(s) |
+| POST / DELETE | `/api/directories` | Création / suppression de dossier |
+
+Les routes protégées demandent le header `Authorization: Bearer <token>`.
+
+app/ # Controllers, models, logique métier
+config/ # Configuration Laravel
+database/ # Migrations, factories, seeders
+docs/ # Déploiement et plan de tests
+routes/ # api.php, web.php, console.php
+tests/ # Tests automatisés
+
+## Auteur
+
+[Sckertch](https://github.com/Sckertch)
+
+## Structure
